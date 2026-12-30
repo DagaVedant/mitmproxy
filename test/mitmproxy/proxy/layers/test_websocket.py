@@ -484,3 +484,10 @@ def test_inject_message(ws_testdata):
     assert flow.websocket.messages[-1].from_client is False
     assert flow.websocket.messages[-1].injected is True
     assert playbook >> reply() << SendData(tctx.client, b"\x81\x05hello")
+
+
+def test_fragmentizer_keeps_characters_whole():
+    f = websocket.Fragmentizer([b"foo"], True)
+    f.FRAGMENT_SIZE = 4
+    text = "a" + "\u00e9" * 5
+    assert "".join(m.data for m in f(text.encode())) == text
